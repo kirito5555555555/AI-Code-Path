@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>技能分析 Dashboard | AI Code Path</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body class="bg-slate-50">
+
+  <header class="bg-teal-600 shadow-md">
+    <div class="mx-auto flex h-16 max-w-screen-xl items-center justify-between px-4 sm:px-6 lg:px-8">
+      <a class="flex items-center gap-2" href="./index.html">
+        <i class="fa-solid fa-robot text-white text-xl"></i>
+        <span class="text-white text-lg font-bold">AI Code Path</span>
+      </a>
+      
+      <a href="./profile.html" class="flex items-center gap-2 rounded-md bg-white/10 px-4 py-2 text-sm font-medium text-white transition hover:bg-white/20">
+        <i class="fa-solid fa-user-circle"></i>
+        <span>會員</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-screen-xl px-4 py-8 sm:px-6 lg:px-8">
+    <section class="flex h-[65vh] flex-col overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
+      <div class="flex items-center justify-between border-b border-gray-200 bg-white px-4 py-3">
+        <h2 id="dashTitle" class="text-lg font-bold text-gray-800">載入中…</h2>
+        <span class="rounded-full bg-teal-100 px-3 py-1 text-xs font-medium text-teal-700">Dashboard</span>
+      </div>
+      <div id="dashBody" class="flex-1 bg-gray-50"></div>
+    </section>
+
+    <section class="sticky bottom-4 mt-6">
+       <form id="dockForm" class="flex gap-2 rounded-lg border border-gray-300 bg-white p-4 shadow-lg">
+        <input id="dockInput" type="text" class="w-full rounded-md border-gray-200 p-2 text-sm shadow-sm" placeholder="輸入條件，例如：每週 5 小時、預算 5000…">
+        <button type="submit" class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-teal-600 px-5 py-3 text-white transition hover:bg-teal-700 focus:outline-none focus:ring disabled:cursor-not-allowed disabled:bg-gray-400">
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
+          <span class="text-sm font-medium">開始排課</span>
+        </button>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    const q = new URLSearchParams(location.search);
+    const category = q.get('category') || '未命名職涯';
+    document.getElementById('dashTitle').textContent = `職涯：${category}`;
+
+    const PBI_URLS = { "AI 工程師": "https://app.powerbi.com/view?r=YOUR_AI_REPORT_ID", "資料工程師": "https://app.powerbi.com/view?r=YOUR_DATAENG_REPORT_ID", "資料科學家": "https://app.powerbi.com/view?r=YOUR_DS_REPORT_ID", "機器學習工程師": "https://app.powerbi.com/view?r=YOUR_MLE_REPORT_ID", "前端工程師": "https://app.powerbi.com/view?r=YOUR_FE_REPORT_ID", "後端工程師": "https://app.powerbi.com/view?r=YOUR_BE_REPORT_ID", "全端工程師": "https://app.powerbi.com/view?r=YOUR_FS_REPORT_ID", "數據分析師": "https://app.powerbi.com/view?r=YOUR_DA_REPORT_ID", "商業分析師": "https://app.powerbi.com/view?r=YOUR_BA_REPORT_ID", "雲端架構師": "https://app.powerbi.com/view?r=YOUR_CLOUD_REPORT_ID", "DevOps 工程師": "https://app.powerbi.com/view?r=YOUR_DEVOPS_REPORT_ID", "SRE 工程師": "https://app.powerbi.com/view?r=YOUR_SRE_REPORT_ID", "網路安全工程師": "https://app.powerbi.com/view?r=YOUR_SEC_REPORT_ID", "資安分析師": "https://app.powerbi.com/view?r=YOUR_SECANA_REPORT_ID", "Mobile 工程師（iOS/Android）": "https://app.powerbi.com/view?r=YOUR_MOBILE_REPORT_ID", "產品經理（PM）": "https://app.powerbi.com/view?r=YOUR_PM_REPORT_ID", "QA/測試工程師": "https://app.powerbi.com/view?r=YOUR_QA_REPORT_ID" };
+    const dashBody = document.getElementById('dashBody');
+    const url = PBI_URLS[category];
+
+    if (url && !url.includes('YOUR_')) {
+      const iframe = document.createElement('iframe');
+      iframe.style.width = '100%';
+      iframe.style.height = '100%';
+      iframe.style.border = 'none';
+      iframe.src = url;
+      iframe.title = `${category} 薪資/技能分析`;
+      iframe.allowFullscreen = true;
+      dashBody.appendChild(iframe);
+    } else {
+      dashBody.innerHTML = `<div class="flex h-full items-center justify-center p-8 text-center text-gray-500"><div class="text-center"><p class="font-bold text-gray-700">尚未設定此職涯的 Dashboard 連結</p><p class="mt-2 text-sm">請到 <code>PBI_URLS</code> 內補上 <strong>${category}</strong> 的發佈 URL 後重整頁面。</p></div></div>`;
+    }
+
+    function toAmount(s){ if (!s) return null; s = String(s); const k = s.match(/(\d+)\s*[kK]/); if (k) return parseInt(k[1],10) * 1000; const wan = s.match(/(\d+)\s*萬/); if (wan) return parseInt(wan[1],10) * 10000; const pure = s.match(/(\d{3,7})/); return pure ? parseInt(pure[1],10) : null; }
+    function parseTextConditions(text){ const t = text.trim(); let hours = null; const mHours = t.match(/每?\s*週\s*(\d+)\s*(?:小時|hr|hrs|h)?/i) || t.match(/(\d+)\s*(?:小時|hr|hrs|h)\b/i); if (mHours) hours = parseInt(mHours[1],10); let budget = null; const mBudget = t.match(/預算[:：]?\s*([0-9kK萬]+)\b/) || t.match(/\b([0-9kK萬]+)\s*(?:元|NTD|塊)?\b/); if (mBudget) budget = toAmount(mBudget[1]); let months = 0, weeks = 0; const mM = t.match(/(\d+)\s*月/); const mW = t.match(/(\d+)\s*週/); if (mM) months = parseInt(mM[1],10); if (mW) weeks = parseInt(mW[1],10); return { hours: Number.isFinite(hours) ? hours : 0, budget: Number.isFinite(budget) ? budget : 0, durationMonths: Number.isFinite(months) ? months : 0, durationWeeks: Number.isFinite(weeks) ? weeks : 0 }; }
+
+    document.getElementById('dockForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = document.getElementById('dockInput').value || '';
+      const parsed = parseTextConditions(text);
+      if (typeof window.SchedulerWizard !== 'undefined' && window.SchedulerWizard.open) {
+          window.SchedulerWizard.open({ startFromSkills: true, categories: [category], skills: [], hours: parsed.hours, budget: parsed.budget, durationMonths: parsed.durationMonths, durationWeeks: parsed.durationWeeks });
+      } else {
+        alert('找不到排課精靈 (wizard.js)，請確認已正確載入。');
+      }
+    });
+  </script>
+  <script src="./wizard.js"></script>
+</body>
+</html>
